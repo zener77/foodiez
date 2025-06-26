@@ -66,11 +66,51 @@ function RootLayoutNav() {
               }} 
             />
             <Stack.Screen 
+              name="edit-post" 
+              options={{ 
+                presentation: 'modal',
+                headerShown: true,
+                headerTitle: 'Edit Post',
+                headerTintColor: '#FFFFFF',
+                headerStyle: { backgroundColor: '#8A56FF' },
+              }} 
+            />
+            <Stack.Screen 
               name="friend-requests" 
               options={{ 
                 presentation: 'card',
                 headerShown: true,
                 headerTitle: 'Friend Requests',
+                headerTintColor: '#FFFFFF',
+                headerStyle: { backgroundColor: '#8A56FF' },
+              }} 
+            />
+            <Stack.Screen 
+              name="edit-profile" 
+              options={{ 
+                presentation: 'card',
+                headerShown: true,
+                headerTitle: 'Edit Profile',
+                headerTintColor: '#FFFFFF',
+                headerStyle: { backgroundColor: '#8A56FF' },
+              }} 
+            />
+            <Stack.Screen 
+              name="change-password" 
+              options={{ 
+                presentation: 'card',
+                headerShown: true,
+                headerTitle: 'Change Password',
+                headerTintColor: '#FFFFFF',
+                headerStyle: { backgroundColor: '#8A56FF' },
+              }} 
+            />
+            <Stack.Screen 
+              name="privacy-settings" 
+              options={{ 
+                presentation: 'card',
+                headerShown: true,
+                headerTitle: 'Privacy Settings',
                 headerTintColor: '#FFFFFF',
                 headerStyle: { backgroundColor: '#8A56FF' },
               }} 

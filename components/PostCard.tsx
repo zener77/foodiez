@@ -8,13 +8,17 @@ import {
   Platform,
   TextInput,
   KeyboardAvoidingView,
-  Alert
+  Alert,
+  Modal
 } from 'react-native';
 import { Image } from 'expo-image';
-import { MessageCircle, Heart, Send, MoreHorizontal } from 'lucide-react-native';
+import { MessageCircle, Heart, Send, MoreHorizontal, Edit, Trash2 } from 'lucide-react-native';
 import Colors from '@/constants/colors';
 import { Post, User } from '@/types';
 import { formatTimestamp } from '@/utils/time';
+import { useAuthStore } from '@/store/authStore';
+import { usePostsStore } from '@/store/postsStore';
+import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 
 type PostCardProps = {
@@ -29,6 +33,12 @@ export default function PostCard({ post, user, onCommentPress }: PostCardProps) 
   const [showComments, setShowComments] = useState(false);
   const [comment, setComment] = useState('');
   const [comments, setComments] = useState<{text: string, username: string}[]>([]);
+  const [showMenu, setShowMenu] = useState(false);
+  
+  const currentUser = useAuthStore((state) => state.user);
+  const { deletePost } = usePostsStore();
+  
+  const isOwner = currentUser?.id === post.userId;
   
   const handleLikePress = () => {
     if (Platform.OS !== 'web') {
@@ -66,6 +76,51 @@ export default function PostCard({ post, user, onCommentPress }: PostCardProps) 
     }
   };
   
+  const handleMenuPress = () => {
+    setShowMenu(true);
+  };
+  
+  const handleEditPost = () => {
+    setShowMenu(false);
+    router.push({
+      pathname: '/edit-post',
+      params: { 
+        postId: post.id,
+        imageUrl: post.imageUrl,
+        caption: post.caption,
+        location: post.location || ''
+      }
+    });
+  };
+  
+  const handleDeletePost = () => {
+    setShowMenu(false);
+    Alert.alert(
+      'Delete Post',
+      'Are you sure you want to delete this post? This action cannot be undone.',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deletePost(post.id);
+              if (Platform.OS !== 'web') {
+                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+              }
+            } catch (error) {
+              Alert.alert('Error', 'Failed to delete post. Please try again.');
+            }
+          },
+        },
+      ]
+    );
+  };
+  
   const formatTime = (timestamp: number) => {
     const date = new Date(timestamp);
     let hours = date.getHours();
@@ -93,9 +148,11 @@ export default function PostCard({ post, user, onCommentPress }: PostCardProps) 
           <Text style={styles.userName}>{user.name}</Text>
           <Text style={styles.timestamp}>{formatTime(post.timestamp)}</Text>
         </View>
-        <TouchableOpacity style={styles.moreButton}>
-          <MoreHorizontal size={20} color={Colors.white} />
-        </TouchableOpacity>
+        {isOwner && (
+          <TouchableOpacity style={styles.moreButton} onPress={handleMenuPress}>
+            <MoreHorizontal size={20} color={Colors.white} />
+          </TouchableOpacity>
+        )}
       </View>
       
       <View style={styles.imageContainer}>
@@ -183,6 +240,31 @@ export default function PostCard({ post, user, onCommentPress }: PostCardProps) 
           </View>
         </KeyboardAvoidingView>
       )}
+      
+      {/* Menu Modal */}
+      <Modal
+        visible={showMenu}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowMenu(false)}
+      >
+        <TouchableOpacity 
+          style={styles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setShowMenu(false)}
+        >
+          <View style={styles.menuContainer}>
+            <TouchableOpacity style={styles.menuItem} onPress={handleEditPost}>
+              <Edit size={20} color={Colors.primary} />
+              <Text style={styles.menuText}>Edit Post</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.menuItem} onPress={handleDeletePost}>
+              <Trash2 size={20} color={Colors.error} />
+              <Text style={[styles.menuText, { color: Colors.error }]}>Delete Post</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 }
@@ -313,5 +395,34 @@ const styles = StyleSheet.create({
   },
   sendButton: {
     padding: 8,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  menuContainer: {
+    backgroundColor: Colors.card,
+    borderRadius: 16,
+    padding: 8,
+    minWidth: 150,
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    borderRadius: 8,
+  },
+  menuText: {
+    marginLeft: 12,
+    fontSize: 16,
+    color: Colors.white,
+    fontFamily: Platform.OS === 'ios' ? 'Helvetica' : 'sans-serif',
   },
 });

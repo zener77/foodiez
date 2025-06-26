@@ -13,6 +13,7 @@ interface PostsState {
   error: string | null;
   fetchPosts: () => Promise<void>;
   addPost: (post: Omit<Post, 'id' | 'timestamp' | 'mealType'>) => Promise<void>;
+  editPost: (postId: string, updates: Partial<Pick<Post, 'caption' | 'location'>>) => Promise<void>;
   deletePost: (postId: string) => Promise<void>;
   getUserPosts: (userId: string) => Post[];
   getFriendsPosts: (friendIds: string[]) => Post[];
@@ -71,6 +72,33 @@ export const usePostsStore = create<PostsState>()(
         } catch (error) {
           set({ 
             error: error instanceof Error ? error.message : 'Failed to add post', 
+            isLoading: false 
+          });
+        }
+      },
+      
+      editPost: async (postId, updates) => {
+        set({ isLoading: true, error: null });
+        
+        try {
+          // Simulate API call
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          
+          if (Platform.OS !== 'web') {
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          }
+          
+          set(state => ({
+            posts: state.posts.map(post => 
+              post.id === postId 
+                ? { ...post, ...updates }
+                : post
+            ),
+            isLoading: false,
+          }));
+        } catch (error) {
+          set({ 
+            error: error instanceof Error ? error.message : 'Failed to edit post', 
             isLoading: false 
           });
         }
