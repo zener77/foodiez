@@ -26,6 +26,7 @@ export default function TabLayout() {
         headerTitleStyle: {
           fontFamily: Platform.OS === 'ios' ? 'Helvetica-Bold' : 'sans-serif-medium',
           fontWeight: 'bold',
+          fontSize: 20, // Increased from default
         },
         tabBarBackground: () => (
           <LinearGradient

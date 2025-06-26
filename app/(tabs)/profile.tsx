@@ -9,15 +9,17 @@ import {
   Dimensions,
   Platform,
   Animated,
+  Modal,
 } from 'react-native';
 import { Image } from 'expo-image';
-import { Grid, List, Share2 } from 'lucide-react-native';
+import { Grid, List, Share2, X } from 'lucide-react-native';
 import { useAuthStore } from '@/store/authStore';
 import { usePostsStore } from '@/store/postsStore';
 import { useFriendsStore } from '@/store/friendsStore';
 import { Post } from '@/types';
 import Colors from '@/constants/colors';
 import EmptyState from '@/components/EmptyState';
+import PostCard from '@/components/PostCard';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -32,6 +34,8 @@ type ListItem =
 export default function ProfileScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [selectedPost, setSelectedPost] = useState<Post | null>(null);
+  const [showPostModal, setShowPostModal] = useState(false);
   const fadeAnim = React.useRef(new Animated.Value(0)).current;
   
   const user = useAuthStore((state) => state.user);
@@ -63,6 +67,16 @@ export default function ProfileScreen() {
     router.push('/edit-profile');
   };
   
+  const handlePostPress = (post: Post) => {
+    setSelectedPost(post);
+    setShowPostModal(true);
+  };
+  
+  const closePostModal = () => {
+    setShowPostModal(false);
+    setSelectedPost(null);
+  };
+  
   const renderGridItem = ({ item, index }: { item: Post; index: number }) => {
     const postIndex = Math.floor((index - 1) / 2);
     const isLeft = (index - 1) % 2 === 0;
@@ -84,7 +98,7 @@ export default function ProfileScreen() {
           }
         ]}
       >
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => handlePostPress(item)}>
           <Image
             source={item.imageUrl}
             style={styles.gridImage}
@@ -116,21 +130,23 @@ export default function ProfileScreen() {
         }
       ]}
     >
-      <Image
-        source={item.imageUrl}
-        style={styles.listImage}
-        contentFit="cover"
-        transition={300}
-      />
-      <View style={styles.listItemContent}>
-        <Text style={styles.listCaption}>{item.caption}</Text>
-        <Text style={styles.listMealType}>
-          {item.mealType.charAt(0).toUpperCase() + item.mealType.slice(1)}
-        </Text>
-        <Text style={styles.listTimestamp}>
-          {formatTime(new Date(item.timestamp))}
-        </Text>
-      </View>
+      <TouchableOpacity onPress={() => handlePostPress(item)}>
+        <Image
+          source={item.imageUrl}
+          style={styles.listImage}
+          contentFit="cover"
+          transition={300}
+        />
+        <View style={styles.listItemContent}>
+          <Text style={styles.listCaption}>{item.caption}</Text>
+          <Text style={styles.listMealType}>
+            {item.mealType.charAt(0).toUpperCase() + item.mealType.slice(1)}
+          </Text>
+          <Text style={styles.listTimestamp}>
+            {formatTime(new Date(item.timestamp))}
+          </Text>
+        </View>
+      </TouchableOpacity>
     </Animated.View>
   );
   
@@ -287,6 +303,39 @@ export default function ProfileScreen() {
         }
         columnWrapperStyle={viewMode === 'grid' ? styles.gridRow : undefined}
       />
+      
+      {/* Post Detail Modal */}
+      <Modal
+        visible={showPostModal}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={closePostModal}
+      >
+        <LinearGradient
+          colors={[Colors.gradientStart, Colors.gradientMiddle, Colors.gradientEnd]}
+          style={styles.modalContainer}
+        >
+          <View style={styles.modalHeader}>
+            <TouchableOpacity 
+              style={styles.closeButton}
+              onPress={closePostModal}
+            >
+              <X size={24} color={Colors.white} />
+            </TouchableOpacity>
+            <Text style={styles.modalTitle}>Post</Text>
+            <View style={styles.placeholder} />
+          </View>
+          
+          {selectedPost && user && (
+            <View style={styles.modalContent}>
+              <PostCard 
+                post={selectedPost} 
+                user={user}
+              />
+            </View>
+          )}
+        </LinearGradient>
+      </Modal>
     </View>
   );
 }
@@ -482,5 +531,37 @@ const styles = StyleSheet.create({
     color: '#AAAAAA',
     marginTop: 4,
     fontFamily: Platform.OS === 'ios' ? 'Helvetica' : 'sans-serif',
+  },
+  modalContainer: {
+    flex: 1,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingTop: Platform.OS === 'ios' ? 60 : 40,
+    paddingBottom: 20,
+  },
+  closeButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: Colors.white,
+    fontFamily: Platform.OS === 'ios' ? 'Helvetica-Bold' : 'sans-serif-medium',
+  },
+  placeholder: {
+    width: 40,
+  },
+  modalContent: {
+    flex: 1,
+    paddingHorizontal: 16,
   },
 });
