@@ -187,16 +187,16 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingTop: 40,
+    paddingTop: 60, // Added more padding under the logo
   },
   listContent: {
     padding: 16,
-    paddingTop: 40,
+    paddingTop: 60, // Added padding under the logo
     paddingBottom: 120,
   },
   floatingButton: {
     position: 'absolute',
-    bottom: 100,
+    bottom: 120, // Moved up to avoid tab bar overlap
     right: 20,
     shadowColor: Colors.black,
     shadowOffset: { width: 0, height: 4 },

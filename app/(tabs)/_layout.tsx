@@ -14,6 +14,7 @@ export default function TabLayout() {
         tabBarInactiveTintColor: Colors.textLight,
         tabBarStyle: styles.tabBar,
         tabBarShowLabel: false,
+        tabBarItemStyle: styles.tabBarItem,
         headerStyle: {
           backgroundColor: 'transparent',
           elevation: 0,
@@ -114,5 +115,10 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     paddingTop: 20,
     paddingBottom: 15,
+  },
+  tabBarItem: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

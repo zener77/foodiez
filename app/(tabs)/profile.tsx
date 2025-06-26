@@ -22,7 +22,7 @@ import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const { width } = Dimensions.get('window');
-const ITEM_WIDTH = width / 2 - 12;
+const ITEM_WIDTH = (width - 48) / 2; // Account for padding and gap
 
 type ListItem = 
   | { type: 'header' }
@@ -64,17 +64,16 @@ export default function ProfileScreen() {
   };
   
   const renderGridItem = ({ item, index }: { item: Post; index: number }) => {
-    // Calculate the actual post index (subtract 1 for header)
-    const postIndex = index - 1;
-    const isEven = postIndex % 2 === 0;
+    const postIndex = Math.floor((index - 1) / 2);
+    const isLeft = (index - 1) % 2 === 0;
     
     return (
       <Animated.View 
         style={[
           styles.gridItem,
           {
-            marginLeft: isEven ? 0 : 8,
-            marginRight: isEven ? 8 : 0,
+            marginLeft: isLeft ? 0 : 8,
+            marginRight: isLeft ? 8 : 0,
             opacity: fadeAnim,
             transform: [{ 
               translateY: fadeAnim.interpolate({
@@ -162,10 +161,11 @@ export default function ProfileScreen() {
   ];
   
   return (
-    <LinearGradient
-      colors={['#000000', '#1E0033', '#2D004D']}
-      style={styles.container}
-    >
+    <View style={styles.container}>
+      <LinearGradient
+        colors={['#000000', '#1E0033', '#2D004D']}
+        style={StyleSheet.absoluteFill}
+      />
       <FlatList
         data={listData}
         renderItem={({ item, index }) => {
@@ -285,8 +285,9 @@ export default function ProfileScreen() {
             tintColor={Colors.primary}
           />
         }
+        columnWrapperStyle={viewMode === 'grid' ? styles.gridRow : undefined}
       />
-    </LinearGradient>
+    </View>
   );
 }
 
@@ -421,6 +422,10 @@ const styles = StyleSheet.create({
   emptyStateContainer: {
     paddingHorizontal: 20,
     paddingBottom: 40,
+  },
+  gridRow: {
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
   },
   gridItem: {
     width: ITEM_WIDTH,
