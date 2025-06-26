@@ -26,11 +26,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 const { width } = Dimensions.get('window');
 const ITEM_WIDTH = (width - 48) / 2; // Account for padding and gap
 
-type ListItem = 
-  | { type: 'header' }
-  | { type: 'post'; post: Post }
-  | { type: 'empty' };
-
 export default function ProfileScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -78,16 +73,11 @@ export default function ProfileScreen() {
   };
   
   const renderGridItem = ({ item, index }: { item: Post; index: number }) => {
-    const postIndex = Math.floor((index - 1) / 2);
-    const isLeft = (index - 1) % 2 === 0;
-    
     return (
       <Animated.View 
         style={[
           styles.gridItem,
           {
-            marginLeft: isLeft ? 0 : 8,
-            marginRight: isLeft ? 8 : 0,
             opacity: fadeAnim,
             transform: [{ 
               translateY: fadeAnim.interpolate({
@@ -167,14 +157,80 @@ export default function ProfileScreen() {
     return null;
   }
 
-  // Create the data array with proper typing
-  const listData: ListItem[] = [
-    { type: 'header' },
-    ...(userPosts.length === 0 
-      ? [{ type: 'empty' } as ListItem]
-      : userPosts.map(post => ({ type: 'post', post } as ListItem))
-    )
-  ];
+  const renderHeader = () => (
+    <View style={styles.profileHeader}>
+      <View style={styles.profileImageContainer}>
+        <Image
+          source={user.profileImage || "https://images.unsplash.com/photo-1511367461989-f85a21fda167?q=80&w=1000&auto=format&fit=crop"}
+          style={styles.profileImage}
+          contentFit="cover"
+          transition={300}
+        />
+        <View style={styles.streakBadge}>
+          <Text style={styles.streakText}>🔥 {userPosts.length}</Text>
+        </View>
+      </View>
+      
+      <Text style={styles.userName}>{user.name}</Text>
+      <Text style={styles.userLocation}>Foodie</Text>
+      
+      <TouchableOpacity 
+        style={styles.addLocationButton}
+        onPress={handleEditProfile}
+      >
+        <Text style={styles.addLocationText}>+ Add location</Text>
+      </TouchableOpacity>
+      
+      <View style={styles.statsContainer}>
+        <View style={styles.statItem}>
+          <Text style={styles.statValue}>{userPosts.length}</Text>
+          <Text style={styles.statLabel}>Posts</Text>
+        </View>
+        <View style={styles.statItem}>
+          <Text style={styles.statValue}>{friends.length}</Text>
+          <Text style={styles.statLabel}>Friends</Text>
+        </View>
+      </View>
+      
+      <TouchableOpacity style={styles.shareProfileButton}>
+        <Share2 size={18} color="#FFFFFF" style={styles.shareIcon} />
+        <Text style={styles.shareProfileText}>Share Profile</Text>
+      </TouchableOpacity>
+      
+      <Text style={styles.privacyText}>
+        Your food posts are private unless shared with friends
+      </Text>
+      
+      {userPosts.length > 0 && (
+        <View style={styles.viewToggle}>
+          <TouchableOpacity 
+            style={[
+              styles.toggleButton, 
+              viewMode === 'grid' && styles.activeToggle
+            ]}
+            onPress={() => setViewMode('grid')}
+          >
+            <Grid 
+              size={20} 
+              color={viewMode === 'grid' ? Colors.primary : "#FFFFFF"} 
+            />
+          </TouchableOpacity>
+          <TouchableOpacity 
+            style={[
+              styles.toggleButton, 
+              viewMode === 'list' && styles.activeToggle
+            ]}
+            onPress={() => setViewMode('list')}
+          >
+            <List 
+              size={20} 
+              color={viewMode === 'list' ? Colors.primary : "#FFFFFF"} 
+            />
+          </TouchableOpacity>
+        </View>
+      )}
+    </View>
+  );
   
   return (
     <View style={styles.container}>
@@ -182,127 +238,53 @@ export default function ProfileScreen() {
         colors={['#000000', '#1E0033', '#2D004D']}
         style={StyleSheet.absoluteFill}
       />
-      <FlatList
-        data={listData}
-        renderItem={({ item, index }) => {
-          if (item.type === 'header') {
-            return (
-              <View style={styles.profileHeader}>
-                <View style={styles.profileImageContainer}>
-                  <Image
-                    source={user.profileImage || "https://images.unsplash.com/photo-1511367461989-f85a21fda167?q=80&w=1000&auto=format&fit=crop"}
-                    style={styles.profileImage}
-                    contentFit="cover"
-                    transition={300}
-                  />
-                  <View style={styles.streakBadge}>
-                    <Text style={styles.streakText}>🔥 {userPosts.length}</Text>
-                  </View>
-                </View>
-                
-                <Text style={styles.userName}>{user.name}</Text>
-                <Text style={styles.userLocation}>Foodie</Text>
-                
-                <TouchableOpacity 
-                  style={styles.addLocationButton}
-                  onPress={handleEditProfile}
-                >
-                  <Text style={styles.addLocationText}>+ Add location</Text>
-                </TouchableOpacity>
-                
-                <View style={styles.statsContainer}>
-                  <View style={styles.statItem}>
-                    <Text style={styles.statValue}>{userPosts.length}</Text>
-                    <Text style={styles.statLabel}>Posts</Text>
-                  </View>
-                  <View style={styles.statItem}>
-                    <Text style={styles.statValue}>{friends.length}</Text>
-                    <Text style={styles.statLabel}>Friends</Text>
-                  </View>
-                </View>
-                
-                <TouchableOpacity style={styles.shareProfileButton}>
-                  <Share2 size={18} color="#FFFFFF" style={styles.shareIcon} />
-                  <Text style={styles.shareProfileText}>Share Profile</Text>
-                </TouchableOpacity>
-                
-                <Text style={styles.privacyText}>
-                  Your food posts are private unless shared with friends
-                </Text>
-                
-                {userPosts.length > 0 && (
-                  <View style={styles.viewToggle}>
-                    <TouchableOpacity 
-                      style={[
-                        styles.toggleButton, 
-                        viewMode === 'grid' && styles.activeToggle
-                      ]}
-                      onPress={() => setViewMode('grid')}
-                    >
-                      <Grid 
-                        size={20} 
-                        color={viewMode === 'grid' ? Colors.primary : "#FFFFFF"} 
-                      />
-                    </TouchableOpacity>
-                    <TouchableOpacity 
-                      style={[
-                        styles.toggleButton, 
-                        viewMode === 'list' && styles.activeToggle
-                      ]}
-                      onPress={() => setViewMode('list')}
-                    >
-                      <List 
-                        size={20} 
-                        color={viewMode === 'list' ? Colors.primary : "#FFFFFF"} 
-                      />
-                    </TouchableOpacity>
-                  </View>
-                )}
-              </View>
-            );
+      
+      {userPosts.length === 0 ? (
+        <FlatList
+          ListHeaderComponent={renderHeader}
+          data={[]}
+          renderItem={() => null}
+          ListFooterComponent={() => (
+            <View style={styles.emptyStateContainer}>
+              <EmptyState
+                title="No Posts Yet"
+                message="Start sharing your food journey by taking your first photo!"
+                buttonTitle="Take a Photo"
+                onButtonPress={handleCameraPress}
+                imageUrl="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=1000&auto=format&fit=crop"
+              />
+            </View>
+          )}
+          contentContainerStyle={styles.listContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              colors={[Colors.primary]}
+              tintColor={Colors.primary}
+            />
           }
-          
-          if (item.type === 'empty') {
-            return (
-              <View style={styles.emptyStateContainer}>
-                <EmptyState
-                  title="No Posts Yet"
-                  message="Start sharing your food journey by taking your first photo!"
-                  buttonTitle="Take a Photo"
-                  onButtonPress={handleCameraPress}
-                  imageUrl="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=1000&auto=format&fit=crop"
-                />
-              </View>
-            );
+        />
+      ) : (
+        <FlatList
+          ListHeaderComponent={renderHeader}
+          data={userPosts}
+          renderItem={viewMode === 'grid' ? renderGridItem : renderListItem}
+          keyExtractor={(item) => item.id}
+          numColumns={viewMode === 'grid' ? 2 : 1}
+          key={viewMode}
+          contentContainerStyle={styles.listContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              colors={[Colors.primary]}
+              tintColor={Colors.primary}
+            />
           }
-          
-          // item.type === 'post' - TypeScript now knows this has a post property
-          if (item.type === 'post') {
-            return viewMode === 'grid' ? 
-              renderGridItem({ item: item.post, index }) :
-              renderListItem({ item: item.post });
-          }
-          
-          return null;
-        }}
-        keyExtractor={(item, index) => 
-          item.type === 'header' ? 'header' : 
-          item.type === 'empty' ? 'empty' :
-          `post-${item.post.id}`
-        }
-        numColumns={viewMode === 'grid' ? 2 : 1}
-        key={viewMode}
-        contentContainerStyle={styles.listContent}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={handleRefresh}
-            colors={[Colors.primary]}
-            tintColor={Colors.primary}
-          />
-        }
-        columnWrapperStyle={viewMode === 'grid' ? styles.gridRow : undefined}
-      />
+          columnWrapperStyle={viewMode === 'grid' ? styles.gridRow : undefined}
+        />
+      )}
       
       {/* Post Detail Modal */}
       <Modal
@@ -345,7 +327,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listContent: {
-    paddingBottom: 150, // Increased padding to prevent overlap with tab bar
+    paddingBottom: 150,
   },
   profileHeader: {
     alignItems: 'center',
@@ -475,10 +457,10 @@ const styles = StyleSheet.create({
   gridRow: {
     justifyContent: 'space-between',
     paddingHorizontal: 16,
+    marginBottom: 16,
   },
   gridItem: {
     width: ITEM_WIDTH,
-    marginBottom: 16,
   },
   gridImage: {
     width: '100%',

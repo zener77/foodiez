@@ -6,7 +6,6 @@ import {
   RefreshControl, 
   ActivityIndicator, 
   Text,
-  TouchableOpacity,
   Animated,
   Platform,
   Alert
@@ -20,7 +19,6 @@ import EmptyState from '@/components/EmptyState';
 import { router } from 'expo-router';
 import { mockUsers } from '@/mocks/users';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Camera } from 'lucide-react-native';
 
 export default function FeedScreen() {
   const [refreshing, setRefreshing] = useState(false);
@@ -155,21 +153,6 @@ export default function FeedScreen() {
           }
         />
       )}
-      
-      <TouchableOpacity 
-        style={styles.floatingButton}
-        onPress={handleCameraPress}
-        activeOpacity={0.8}
-      >
-        <LinearGradient
-          colors={[Colors.primary, Colors.primaryDark]}
-          style={styles.gradientButton}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-        >
-          <Camera size={24} color={Colors.white} />
-        </LinearGradient>
-      </TouchableOpacity>
     </LinearGradient>
   );
 }
@@ -187,29 +170,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingTop: 60, // Added more padding under the logo
+    paddingTop: 40,
   },
   listContent: {
     padding: 16,
-    paddingTop: 60, // Added padding under the logo
+    paddingTop: 40,
     paddingBottom: 120,
-  },
-  floatingButton: {
-    position: 'absolute',
-    bottom: 120, // Moved up to avoid tab bar overlap
-    right: 20,
-    shadowColor: Colors.black,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 8,
-    borderRadius: 30,
-  },
-  gradientButton: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
 });
