@@ -1,0 +1,118 @@
+import React from 'react';
+import { View, StyleSheet, Platform } from 'react-native';
+import { Tabs } from 'expo-router';
+import { Home, Users, User, Settings } from 'lucide-react-native';
+import Colors from '@/constants/colors';
+import Logo from '@/components/Logo';
+import { LinearGradient } from 'expo-linear-gradient';
+
+export default function TabLayout() {
+  return (
+    <Tabs
+      screenOptions={{
+        tabBarActiveTintColor: Colors.primary,
+        tabBarInactiveTintColor: Colors.textLight,
+        tabBarStyle: styles.tabBar,
+        tabBarShowLabel: false,
+        headerStyle: {
+          backgroundColor: 'transparent',
+          elevation: 0,
+          shadowOpacity: 0,
+          borderBottomWidth: 0,
+          height: Platform.OS === 'ios' ? 140 : 120,
+        },
+        headerTintColor: Colors.white,
+        headerTitleStyle: {
+          fontFamily: Platform.OS === 'ios' ? 'Helvetica-Bold' : 'sans-serif-medium',
+          fontWeight: 'bold',
+        },
+        tabBarBackground: () => (
+          <LinearGradient
+            colors={[Colors.gradientStart, Colors.gradientMiddle]}
+            style={StyleSheet.absoluteFill}
+          />
+        ),
+        headerBackground: () => (
+          <LinearGradient
+            colors={[Colors.gradientStart, Colors.gradientMiddle]}
+            style={StyleSheet.absoluteFill}
+          />
+        ),
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Feed',
+          headerTitle: () => (
+            <View style={styles.logoContainer}>
+              <Logo size="medium" />
+            </View>
+          ),
+          tabBarIcon: ({ color, size }) => (
+            <Home size={28} color={color} />
+          ),
+        }}
+      />
+      
+      <Tabs.Screen
+        name="friends"
+        options={{
+          title: 'Friends',
+          headerTitle: 'Friends',
+          tabBarIcon: ({ color, size }) => (
+            <Users size={28} color={color} />
+          ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Profile',
+          headerTitle: 'Profile',
+          tabBarIcon: ({ color, size }) => (
+            <User size={28} color={color} />
+          ),
+        }}
+      />
+      
+      <Tabs.Screen
+        name="settings"
+        options={{
+          title: 'Settings',
+          headerTitle: 'Settings',
+          tabBarIcon: ({ color, size }) => (
+            <Settings size={28} color={color} />
+          ),
+        }}
+      />
+    </Tabs>
+  );
+}
+
+const styles = StyleSheet.create({
+  logoContainer: {
+    paddingTop: Platform.OS === 'ios' ? 20 : 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tabBar: {
+    height: 85,
+    backgroundColor: Colors.background,
+    borderTopWidth: 0,
+    elevation: 0,
+    position: 'absolute',
+    bottom: 20,
+    left: 20,
+    right: 20,
+    borderRadius: 20,
+    overflow: 'hidden',
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    paddingTop: 20,
+    paddingBottom: 15,
+  },
+});
